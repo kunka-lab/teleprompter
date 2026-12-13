@@ -19,5 +19,10 @@
     "i18next": "27.2.12",
     "vosk-browser": "0.0.8"
   },
-  "license": "GPL-3.0-only"
+  "license": "GPL-3.0-only",
+  "overrides": {
+    "vite": {
+      "esbuild": "0.25.12"
+    }
+  }
 }
