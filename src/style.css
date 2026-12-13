@@ -1,276 +1,205 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* Smooth scrolling */
-html {
-    scroll-behavior: smooth;
+* { box-sizing: border-box }
+[hidden], .icons { display: none !important }
+/* The values of the Kunka web app themes (Onyx and Light): apps/web/app/globals.css. */
+body {
+  --bg: hsl(0 0% 5.49%);
+  --surface: hsl(0 0% 9.02%);
+  --border: hsl(0 0% 20%);
+  --text: hsl(0 0% 94.9%);
+  --muted: hsl(0 0% 63.14%);
+  --accent: hsl(230 94% 81%);
+  --accent-soft: hsl(235 39% 19%);
+  --accent-soft-border: hsl(231 32% 33%);
+  --title-end: #d8b4fe;
+  --name-start: #60a5fa;
+  --name-end: #818cf8;
+  --brand: hsl(226 56% 52%);
+  --ink: white;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color-scheme: dark;
 }
-
-/* Hide scrollbar */
-.no-scrollbar::-webkit-scrollbar {
-    display: none;
+body.light {
+  --bg: hsl(220 27.27% 97.84%);
+  --surface: white;
+  --border: hsl(220 21.95% 83.92%);
+  --text: hsl(220 42.86% 10.98%);
+  --muted: hsl(220.65 16.94% 35.88%);
+  --accent: hsl(244 57% 49%);
+  --accent-soft: hsl(225.9 100% 96.7%);
+  --accent-soft-border: hsl(226 60% 90%);
+  --title-end: #a855f7;
+  --name-start: #2563eb;
+  --name-end: #4f46e5;
+  --brand: hsl(221.74 79.31% 34.12%);
+  color-scheme: light;
 }
-
-.no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+button, textarea, select {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
 }
-
-/* The Active Word - Full white by default (no orange highlight) */
-.current-word {
-    @apply inline-block transition-colors duration-100;
+button, select, input { cursor: pointer }
+button, label, header, .actions, .tools, footer, footer span, .heading, .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-
-/* Active Word Highlight - Orange (when toggle is enabled) */
-.highlight-active-word .current-word {
-    @apply text-orange-500 underline decoration-orange-500 decoration-[3px];
+button { justify-content: center; font-weight: 550; touch-action: manipulation }
+button:disabled { opacity: .56; cursor: default }
+button:not(:disabled):hover { filter: brightness(1.15) }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
-
-/* Word Spacing Helper */
-.script-word {
-    display: inline-block;
-    margin-right: 0.6em;
-    margin-bottom: 0.2em;
-    cursor: pointer;
-    overflow-wrap: break-word;
-    word-break: break-word;
+svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+.icon { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0 }
+.icon:hover { background: var(--border) }
+#setup {
+  width: min(1112px, 90%);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: auto;
+  padding: max(24px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom));
 }
-
-/* Skippable words (inside brackets or emojis) */
-.skipped-word {
-    @apply italic opacity-50;
+header strong, h1 { color: transparent; background: linear-gradient(90deg, var(--name-start), var(--name-end)); background-clip: text; -webkit-background-clip: text }
+header strong { font-size: 24px; letter-spacing: -.05em }
+.mark { width: 34px; height: 34px }
+.mark rect { fill: var(--accent-soft); stroke: var(--accent-soft-border); stroke-width: 2 }
+.mark path { stroke: var(--accent); stroke-width: 5.5 }
+header .theme { border: 1px solid var(--border) }
+main { width: min(100%, 780px); margin: clamp(32px, 6vh, 75px) auto }
+.heading, .actions, .tools, footer, .top { justify-content: space-between }
+h1 { margin: 0; font-size: clamp(35px, 6vw, 64px); font-weight: 600; letter-spacing: -.055em; line-height: 1.12; background-image: linear-gradient(90deg, var(--accent), var(--title-end)) }
+.wave { display: flex; align-items: center; justify-content: space-between; width: 34%; height: clamp(44px, 6vw, 72px); mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent) }
+.wave i { width: 1.08%; background: var(--accent); border-radius: 20px }
+p { color: var(--muted); font-size: 17px; margin: 16px 0 30px }
+#update:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding: 6px 6px 6px 18px; border: 1px solid var(--accent-soft-border); border-radius: 15px; background: var(--accent-soft) }
+#update button { min-height: 44px; padding: 0 16px; color: var(--accent) }
+.paper { border: 1px solid var(--border); border-radius: 22px; background: var(--surface); overflow: hidden }
+.paper:focus-within { border-color: var(--accent) }
+textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  height: clamp(210px, 31vh, 400px);
+  outline: none;
+  line-height: 1.55;
+  font-size: 20px;
+  padding: 24px 26px 8px;
 }
-
-/* Stop Markers (Hidden by default, shown via class) */
-.stop-marker {
-    @apply hidden text-red-500 not-italic opacity-90;
+textarea::placeholder { color: var(--muted); opacity: .85 }
+.tools { margin: 0 26px; padding: 10px 0; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border) }
+.tools button { min-height: 36px; color: var(--accent) }
+.actions { margin-top: 20px }
+.actions label { position: relative; border: 1px solid var(--border); padding: 0 16px; height: 54px; border-radius: 15px }
+.actions label svg:last-child { width: 16px }
+select { appearance: none; position: absolute; inset: 0; width: 100%; padding: 0 36px 0 46px; border-radius: inherit }
+.interface-language { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; margin-left: auto; border: 1px solid var(--border); border-radius: 50%; font-size: 14px; font-weight: 600 }
+.interface-language:hover { background: var(--border) }
+.interface-language:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px }
+/* The native list opens from the invisible select laid over the circle. */
+#uiLanguage { padding: 0; opacity: 0 }
+.actions label svg { pointer-events: none }
+.actions label svg:first-child { margin-right: 86px; color: var(--muted) }
+#start, #listen { background: var(--brand); color: var(--ink); min-height: 54px; padding: 0 25px; border-radius: 15px; font-size: 17px; gap: 20px }
+footer { color: var(--muted); font-size: 13px }
+footer svg { width: 16px; height: 16px }
+a { color: inherit; text-decoration: none }
+a:hover { text-decoration: underline }
+#reader {
+  --gutter: clamp(20px, 6vw, 110px);
+  position: fixed;
+  inset: 0;
+  background: black;
+  color: white;
+  filter: brightness(var(--brightness));
 }
-
-/* Class added to parent to show stops */
-.show-stops .stop-marker {
-    display: inline-block;
+#linkState { min-height: 100dvh; display: grid; place-content: center; gap: 20px; padding: 24px; text-align: center }
+#linkState button { min-height: 44px; color: var(--accent) }
+.light #reader { background: white; color: black }
+#viewport {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  outline: none;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, black 18%, black 80%, transparent);
 }
-
-/* Line Breaks (Paragraphs) */
-.line-break {
-    display: block;
-    width: 100%;
-    height: var(--paragraph-spacing, 1em);
+#words {
+  padding: 30vh max(var(--gutter), calc(80px + env(safe-area-inset-right))) 70vh max(var(--gutter), env(safe-area-inset-left));
+  padding-block: 30dvh 70dvh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--size);
+  line-height: 1.36;
+  letter-spacing: -.025em;
+  font-weight: 550;
 }
-
-/* Opacity Classes */
-
-/* Custom Range Slider Styling for Mobile */
-input[type=range] {
-    -webkit-appearance: none;
-    appearance: none;
-    /* Hides the slider so that custom slider can be made */
-    width: 100%;
-    /* Specific width is required for Firefox. */
-    background: transparent;
-    /* Otherwise white in Chrome */
+#reader:has(#settings[hidden]) #words { padding-right: max(var(--gutter), env(safe-area-inset-right)) }
+#words span { cursor: pointer }
+.read { opacity: .48 }
+.current { color: var(--accent) }
+.top {
+  position: absolute;
+  inset: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left));
+  pointer-events: none;
 }
-
-input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    height: 24px;
-    width: 24px;
-    border-radius: 50%;
-    background: #DAA000;
-    /* blue-500 -> golden */
-    cursor: pointer;
-    margin-top: -8px;
-    /* You need to specify a margin in Chrome, but in Firefox and IE it is automatic */
-    box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+.top button, #settings, #message:not(:empty) { background: var(--surface); color: var(--text); border: 1px solid var(--border); pointer-events: auto }
+#back svg { transform: rotate(180deg) }
+#message { border-radius: 16px; text-align: center; font-size: 14px }
+#message:not(:empty) { padding: 8px 14px }
+#settings {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  border-radius: 26px;
+  width: 52px;
+  padding: 4px 0;
 }
-
-input[type=range]::-moz-range-thumb {
-    height: 24px;
-    width: 24px;
-    border: none;
-    border-radius: 50%;
-    background: #DAA000;
-    cursor: pointer;
-    box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+#settings label { flex-direction: column; font-size: 18px; font-weight: 600 }
+input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 38px; height: clamp(60px, 16dvh, 148px); accent-color: var(--accent); margin: 0 }
+#listen { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); border-radius: 50px; white-space: nowrap; gap: 10px }
+#listen[aria-pressed=true] { background: var(--surface); color: var(--text); border: 1px solid var(--border) }
+#listen[aria-pressed=true] svg { color: var(--accent) }
+@media (max-width: 620px) {
+  #setup { padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom)) }
+  .wave { width: 30% }
+  .wave i:nth-child(even) { display: none }
+  .wave i { width: 2% }
+  p { font-size: 15px; margin: 12px 0 22px }
+  textarea { font-size: 17px; padding: 18px; height: clamp(180px, 32dvh, 350px) }
+  .tools { margin-inline: 18px; padding-block: 6px }
+  .actions { margin-top: 14px }
+  #start { flex: 1; padding-inline: 10px; font-size: 15px; gap: 8px }
+  .actions label { padding: 0 10px }
+  .actions label svg:first-child { margin-right: 76px }
+  select { padding: 0 24px 0 36px; font-size: 15px }
+  footer { flex-direction: column; align-items: flex-start; font-size: 12px }
+  #listen { font-size: 15px; min-height: 48px; padding: 0 18px }
 }
-
-input[type=range]::-webkit-slider-runnable-track {
-    width: 100%;
-    height: 8px;
-    cursor: pointer;
-    background: #374151;
-    /* neutral-700 */
-    border-radius: 4px;
+@media (max-width: 380px) {
+  .actions { align-items: stretch; flex-direction: column }
+  .actions label svg:last-child { margin-left: auto }
 }
-
-input[type=range]::-moz-range-track {
-    width: 100%;
-    height: 8px;
-    cursor: pointer;
-    background: #374151;
-    border-radius: 4px;
-}
-
-.text-future {
-    @apply opacity-80;
-}
-
-.text-past {
-    @apply opacity-50;
-}
-
-/* Mirror Effect - Flip Horizontally + Rotate 180deg for Teleprompter Glass */
-.mirror-mode {
-    transform: scaleX(-1) rotate(180deg);
-}
-
-/* Horizontal Mirror (beta, ?beta=hmirror) - plain horizontal flip */
-.mirror-mode-h {
-    transform: scaleX(-1);
-}
-
-/* Both mirrors combined = vertical flip + horizontal flip = 180deg rotation */
-.mirror-mode.mirror-mode-h {
-    transform: rotate(180deg);
-}
-
-/* Screen Rotation - Rotate entire app 90deg clockwise for iOS */
-.screen-rotated {
-    transform: rotate(90deg);
-    transform-origin: center center;
-    width: 100vh;
-    height: 100vw;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    margin-left: -50vh;
-    margin-top: -50vw;
-    overflow: auto;
-}
-
-
-
-/* Toggle Switch Styling */
-.toggle-checkbox:checked {
-    right: 0;
-    border-color: #DAA000;
-}
-
-.toggle-checkbox:checked+.toggle-label {
-    background-color: #DAA000;
-}
-
-/* Animations */
-@keyframes pulse-red {
-    0% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-    }
-
-    70% {
-        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-    }
-}
-
-.recording-pulse {
-    animation: pulse-red 2s infinite;
-}
-
-/* Smooth Animations */
-.smooth-animations .current-word {
-    transition: none;
-    background-image: linear-gradient(to right, #f97316 50%, var(--base-color, #ffffff) 50%);
-    background-size: 200% 100%;
-    background-position: 100% 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: highlight-wipe 0.25s linear forwards;
-}
-
-@keyframes highlight-wipe {
-    0% {
-        background-position: 100% 0;
-    }
-
-    100% {
-        background-position: 0 0;
-    }
-}
-
-/* ═══════════════════════ Video Mode ═══════════════════════ */
-
-/* Video preview element */
-.video-preview {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scaleX(-1); /* Mirror for selfie cam */
-}
-
-#videoContainer {
-    touch-action: none;
-}
-
-/* ── Split Layout: script top, video bottom ── */
-.video-mode-split {
-    display: flex !important;
-    flex-direction: column;
-}
-
-.video-mode-split #scrollWrapper {
-    flex: 1;
-    height: auto !important;
-    min-height: 0;
-    position: relative;
-    z-index: 1;
-}
-
-.video-mode-split #videoContainer {
-    flex: 1;
-    position: relative;
-    min-height: 0;
-    border-top: 2px solid rgba(255, 255, 255, 0.1);
-}
-
-/* ── Overlay Layout: fullscreen video, script on top ── */
-.video-mode-overlay #videoContainer {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-}
-
-.video-mode-overlay #scrollWrapper {
-    position: relative;
-    z-index: 1;
-    height: 50% !important;
-    background: rgba(0, 0, 0, 0.65) !important;
-    backdrop-filter: blur(2px);
-}
-
-/* Recording active pulse on stop button */
-.video-recording-active {
-    animation: pulse-red 2s infinite;
-}
-
-/* Responsive - Landscape adjustments for video controls */
-@media (orientation: landscape) and (max-height: 500px) {
-    .video-mode-split {
-        flex-direction: row;
-    }
-
-    .video-mode-split #scrollWrapper {
-        width: 50%;
-    }
-
-    .video-mode-split #videoContainer {
-        width: 50%;
-        border-top: none;
-        border-left: 2px solid rgba(255, 255, 255, 0.1);
-    }
+@media (max-height: 560px) {
+  #settings { top: max(60px, env(safe-area-inset-top)); bottom: 8px; transform: none; overflow: auto; gap: 6px }
+  #settings label { gap: 4px }
+  #settings .icon { height: 36px }
+  input[type=range] { height: max(42px, calc(50dvh - 112px)) }
+  #listen { min-height: 42px; bottom: 10px }
 }

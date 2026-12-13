@@ -1,196 +1,106 @@
-# 🎬 Voice Teleprompter
+# Kunka Teleprompter 0.1.0
 
-**Access the app:** [https://voiceprompter.app/](https://voiceprompter.app/)
+A standalone, local-first browser reader. Paste a script, choose its spoken
+language, start reading and use the microphone button. Grant access and wait for
+the listening status. Tap the text to resume there. If audio is unavailable,
+scroll manually.
 
-A modern, privacy-focused voice-controlled teleprompter that works completely offline. Uses your browser's built-in speech recognition (Web Speech API) and native iOS WebKit — no external APIs, completely private, and blazing fast on-device processing.
+## Local setup
 
-## ✨ Key Features
+Use Node.js 22.13+ (22.x) or 24, npm, Python 3.9+, curl and tar.
 
-- 🎙️ **Voice-Controlled Scrolling** - Navigate your script hands-free using voice commands
-- 🔒 **100% Private** - All processing happens on your device using native browser APIs
-- 📱 **Works Offline** - Install as a PWA (Progressive Web App) for offline access
-- 🌐 **Multi-Language Support** - Auto-detect or manually select from 34 languages
-- 🪞 **Mirror Mode** - Perfect for teleprompter glass setups (horizontal flip + 180° rotation)
-- 📱 **Screen Rotation** - 90° clockwise rotation for iOS devices in landscape mode
-- 🎥 **Built-in Video Recording** - Record yourself while reading with split-screen or overlay layouts
-- ⚙️ **Highly Customizable** - Font size, spacing, colors, themes, and more
-- 📜 **Script History** - Automatically saves your recent scripts locally
-- 🎨 **Modern UI** - Beautiful dark/light themes with smooth animations
+```sh
+npm ci
+npm run models
+npm run dev
+```
 
-## 🌍 Browser Support
+Open the root URL on localhost. A phone needs HTTPS. For Russian only, use
+`npm run models -- ru`. Model preparation downloads the pinned Alpha Cephei ZIPs,
+checks their size and SHA-256, then repacks them locally. Each prepared language
+adds about 30–75 MiB to the static build. Without the matching archive the
+reader still works manually.
 
-### ✅ Fully Supported
-- **Chrome/Edge** (Desktop & Mobile) - Best experience
-- **Safari** (Desktop & iOS) - Full support including PWA
-- **Chrome for iOS** - Full functionality
+`just quality` runs `npm test` and `npm run build` (typecheck and production
+build). Run `just release-build` to prepare all pinned models before building for
+release. Run
+`npm run preview` to serve `dist/`. Only distribute the production output at
+the origin root. Serve .tar.gz files as binary downloads without transparent
+decompression. The production footer links to a source archive made from the
+build inputs, including the model preparation script. Publish that archive with
+each build and retain it with the corresponding release.
 
-### ⚠️ Speech Recognition Availability
-Voice control requires the Web Speech API, which is available in:
-- Chrome, Edge, Safari (desktop and mobile)
-- **Not available in Firefox** (manual scrolling still works)
+## Updates
 
-## 📥 Installing as a PWA (Progressive Web App)
+Pages are loaded from the network, with the precached build as the fallback when
+offline or after 3 seconds, so reopening the reader gets the latest release. A
+tab left open compares its bundles with the server's when it becomes visible,
+on return to the form and every 15 minutes, then offers an update on the form.
+Nothing reloads on its own, and the reading view shows no notice. Serve
+`index.html` and `sw.js` without long-lived HTTP caching.
 
-### On iOS (iPhone/iPad)
-1. Open the app in **Safari**
-2. Tap the **Share** button (square with arrow)
-3. Scroll down and tap **"Add to Home Screen"**
-4. Tap **"Add"**
-5. The app will appear on your home screen like a native app
+A browser still running a build from before this behavior picks it up on the
+second load: the first one installs the new service worker.
 
-### On Android
-1. Open the app in **Chrome**
-2. Tap the menu (three dots)
-3. Tap **"Add to Home Screen"** or **"Install App"**
-4. Tap **"Install"**
+## Open a script from a link
 
-### On Desktop (Chrome/Edge)
-1. Open the app
-2. Look for the install icon (➕) in the address bar
-3. Click **"Install"**
+Use `/?ui=de&lang=pl#text=Dzie%C5%84%20dobry` to open Polish text in a German
+interface. The `ui` parameter sets the interface language. The standalone
+language selector remembers an explicit choice and the default is English.
+Interface catalogs live in `src/locales` and cover `en`, `es`, `de`, `fr`,
+`pt-BR`, `ru`, `uk`, `pl`, `et`, `it`, and `ja`. English is bundled as a
+fallback. The selected translation is loaded separately and can be cached
+after use.
 
-Once installed, the app works completely offline and launches like a native application!
+`lang` independently sets the language of the spoken script.
+Construct the fragment with `'#text=' + encodeURIComponent(text)` or
+`new URLSearchParams({ text, lang: 'pl' })` after the hash. Fragment text is
+visible to anyone with the URL and can appear in browser history. The browser
+does not send it to the HTTP server. The reader accepts up to 100,000 UTF-16
+code units. Browsers and messaging apps may impose shorter URL limits.
 
-## 🎯 How to Use
+`/?lang=uk` preselects a language on the paste form. Supported base codes are
+`en`, `es`, `de`, `fr`, `pt`, `ru`, `uk`, `pl`, `it`, and `ja`. BCP 47
+tags such as `pl-PL` and `pt-BR` also work. Query `lang` takes priority over
+fragment `lang`, then the API's language. A linked script with missing or
+unsupported language opens in manual mode. Estonian voice tracking is pending
+device validation. The microphone always requires an explicit tap.
 
-### Getting Started
-1. **Paste Your Script** - Copy and paste your text into the input field
-2. **Choose Language** - Auto-detect or manually select your language
-3. **Start Teleprompter** - Click the "Start Teleprompter" button
-4. **Enable Voice Control** - Click the microphone button to start voice recognition
+For `/s/:shareId`, set the public build variable `VITE_KUNKA_API_BASE_URL`
+to the HTTPS API base (including any path prefix). Local HTTP loopback is
+supported for development. Configure the static host to rewrite `/s/:shareId`
+to `/index.html` on direct navigation. Exclude these paths from request logs.
+The reader requests `GET /public/teleprompter/scripts/:shareId` without
+credentials and expects JSON such as `{"text":"Hello","language":"en-US"}`.
+IDs use 1–256 ASCII letters, digits, underscores or hyphens. The API must
+allow the reader origin, check sharing on every request, send
+`Cache-Control: no-store`, and return 404 for closed or unknown links.
+Share routes ignore fragment text. Returning to the form clears the linked
+script and keeps the selected interface language.
 
-### Voice Commands
-The app listens to your speech and automatically scrolls as you read. Simply speak your script naturally!
+## Voice and privacy
 
-**Special Voice Commands:**
-- Say **"go start"** - Jumps back to the beginning of your script
-- Say **"go back"** - Scrolls back a few lines
-- Say **"go next"** - Skips forward a few lines
-- Say **"go finish"** - Jumps to the end of your script
+- AudioWorklet sends mono samples to the Vosk WASM worker. One language model
+  loads on demand. The browser may cache its files in IndexedDB. No cloud
+  transcription, camera capture, accounts or analytics.
+- The script stays in the current page. The reader writes font size, brightness,
+  theme and explicitly selected interface language to local storage. The service worker caches
+  the app shell, excluding model archives and the speech runtime.
+- Say “restart” or “рестарт” by itself to return to the beginning. The reader
+  suppresses the command when either word appears near the reading position.
+  The brightness control dims the reader with CSS.
+- This is a standalone prototype. Browser and mobile support, external
+  microphones, language accuracy and long sessions need real-device checks.
 
+## Origin and notices
 
-### Manual Navigation
-- **Click any word** - Jump to that position in the script
-- **Restart button** (↻) - Reset to the beginning
-- **Back button** (←) - Return to the editor
+Forked from [kosuvorov/VoicePrompter](https://github.com/kosuvorov/VoicePrompter/tree/24733f72322e32dce8dfa67a5d012dc2a404f1f3)
+at `24733f72322e32dce8dfa67a5d012dc2a404f1f3` (2026-12-12, package 0.0.0).
+Original code by VoicePrompter contributors. Modified by Kunka Lab on
+2026-12-13. Adapted the word matcher, renderer and Vite PWA for a single
+script. Replaced the UI, browser speech provider and release workflow.
+The unmodified web build was checked with a paste-and-start smoke test.
 
-## ⚙️ Features Explained
-
-### Alignment
-Choose how your text is aligned:
-- **Left** - Text aligned to the left
-- **Center** - Centered text (traditional teleprompter style)
-- **Right** - Text aligned to the right
-
-### Toggles
-
-#### Mirror Mode 🪞
-Enables horizontal flip + 180° rotation — perfect for use with teleprompter glass. The reflected text reads correctly when bounced off a mirror/glass placed in front of the camera.
-
-#### Show Stop Signs 🛑
-Displays visual markers (dots) at punctuation marks (periods, exclamation points, question marks) to help you pace your reading.
-
-#### Voice Commands 🎤
-Enable/disable voice command recognition. Supported commands: "go start", "go back" (scrolls back a few lines), "go next" (skips forward a few lines), "go finish".
-
-#### Video Recording 🎥
-Record video and audio directly in the app while reading your script. Two layout modes:
-- **Split Screen** — Script on top, camera preview on bottom
-- **Overlay** — Full-screen camera with semi-transparent script overlay
-
-Recordings are saved as MP4 (H.264) or WebM depending on your browser.
-
-#### Rotate Screen 📱
-Rotates the entire app 90° clockwise — useful for iOS devices where screen orientation is locked to portrait but you want to use the teleprompter in landscape mode.
-
-#### Preserve Formatting 📝
-When enabled, preserves line breaks and paragraph spacing from your original text. When disabled, reformats text as continuous flow.
-
-### Sliders
-
-#### Font Size
-Adjust text size (20px - 100px) for comfortable reading at various distances.
-
-#### Line Spacing
-Control the vertical space between lines (0.6x - 1.4x) for better readability.
-
-#### Paragraph Spacing
-Adjust the space between paragraphs (0 - 1em) when using line breaks.
-
-#### Side Margins
-Add horizontal margins (0 - 200px) to narrow the text column for easier reading.
-
-### Themes & Colors
-
-#### Theme Presets
-- **Dark Theme** - White text on black background (default, reduces eye strain)
-- **Light Theme** - Black text on white background
-
-#### Custom Colors
-- **Text Color** - Choose any text color using the color picker
-- **Background Color** - Choose any background color using the color picker
-
-## 🗣️ Language Support
-
-The app supports automatic language detection and manual selection for:
-
-English, Spanish, French, German, Italian, Portuguese, Russian, Japanese, Chinese, Korean, Arabic, Dutch, Polish, Ukrainian, Hindi, Turkish, Swedish, Danish, Finnish, Norwegian, and more.
-
-**Auto-Detect** automatically identifies the language of your script and selects the appropriate speech recognition model.
-
-## 💾 Script History
-
-Your scripts are automatically saved to your browser's local storage:
-- View recent scripts in the history section
-- Click any saved script to reload it
-- Clear history with one click
-- Scripts persist even when offline
-
-## 🔐 Privacy & Security
-
-- **No External Services** - Everything runs locally in your browser
-- **No Data Collection** - Your scripts never leave your device
-- **Offline Capable** - Works without internet connection (after initial load)
-- **Open Source** - Code available on GitHub for transparency
-
-## 🎨 Tips for Best Experience
-
-1. **Use Dark Theme** - Easier on the eyes during long sessions
-2. **Large Font Size** - 40-60px works well for most setups
-3. **Center Alignment** - Traditional teleprompter style
-4. **Adjust Spacing** - Reduce line spacing for denser text, increase for easier reading
-5. **Install as PWA** - Better performance and offline access
-6. **Use Chrome/Safari** - Best speech recognition support
-7. **Test Voice Control** - Practice reading a few lines to calibrate
-
-## 🆘 Troubleshooting
-
-### Voice recognition not working?
-- Ensure you're using a supported browser (Chrome, Edge, Safari)
-- Grant microphone permissions when prompted
-- Check that "Voice Commands" toggle is enabled
-- Try refreshing the page
-
-### Buttons not visible in Safari landscape mode?
-- Refresh the page
-- Buttons should appear at the bottom with proper positioning
-
-### App not working offline?
-- Install the PWA using the instructions above
-- Ensure you've opened the app at least once while online
-
-## 🛠️ Technical Stack
-
-- **Framework:** Vite + TypeScript
-- **Styling:** Tailwind CSS
-- **PWA:** Workbox (service worker for offline support)
-- **APIs:** Web Speech API, MediaRecorder API, Clipboard API, Local Storage
-- **Language Detection:** franc-min library
-
-## 📄 License
-
-GPLv3 License - Free to use, modify, and distribute, under the condition that any distributed derivative works are also open-sourced under the same license.
-
----
-
-Made with ❤️ for content creators, presenters, and anyone who needs a reliable teleprompter.
+Distributed under [GPL-3.0](LICENSE). See [third-party notices](static/NOTICE.txt)
+and [model licenses](static/models/LICENSE.txt). Model identifiers and upstream
+archive checksums are listed in [the registry](src/models.json).

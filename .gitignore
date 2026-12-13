@@ -10,3 +10,11 @@ dist/
 
 # Claude Cowork artifact
 AGENTS.md
+
+# Reproducible local speech assets (npm run models)
+/static/models/*.tar.gz
+/.model-*/
+
+# IDE / local editor state
+.idea/
+.vscode/

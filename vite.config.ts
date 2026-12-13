@@ -1,82 +1,76 @@
 import { defineConfig } from 'vite'
+import { execFileSync } from 'node:child_process'
 import { VitePWA } from 'vite-plugin-pwa'
-import fs from 'fs'
-import path from 'path'
-
-// Dynamically gather all generated blog HTML files
-const blogDir = path.resolve(__dirname, 'blog');
-const blogInputs: Record<string, string> = {};
-if (fs.existsSync(blogDir)) {
-    const blogFiles = fs.readdirSync(blogDir).filter(f => f.endsWith('.html') && f !== 'index.html');
-    blogFiles.forEach((file, index) => {
-        blogInputs[`blog_article${index + 1}`] = `blog/${file}`;
-    });
-}
-
-// Dynamically gather all generated use-case HTML files
-const macDir = path.resolve(__dirname, 'mac');
-const useCaseInputs: Record<string, string> = {};
-if (fs.existsSync(macDir)) {
-    const folders = fs.readdirSync(macDir).filter(f => fs.statSync(path.join(macDir, f)).isDirectory());
-    folders.forEach(folder => {
-        useCaseInputs[`usecase_${folder}`] = `mac/${folder}/index.html`;
-    });
-}
 
 export default defineConfig({
-    appType: 'mpa',
-    // base: '/Teleprompter/', // Removed for custom domain
+    publicDir: 'static',
     plugins: [
-        VitePWA({
-            registerType: 'autoUpdate',
-            workbox: {
-                navigateFallbackDenylist: [/^\/mac/, /^\/ios/, /^\/ipad/, /^\/android/, /^\/web/, /^\/about/, /^\/blog/, /^\/changelog/, /^\/support/, /^\/tools/]
-            },
-            includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
-            manifest: {
-                name: 'VoicePrompter',
-                short_name: 'VoicePrompter',
-                description: 'A voice-activated teleprompter app',
-                theme_color: '#000000',
-                background_color: '#000000',
-                display: 'standalone',
-                start_url: '/app/',
-                scope: '/app/',
-                icons: [
-                    {
-                        src: 'pwa-192x192.png',
-                        sizes: '192x192',
-                        type: 'image/png'
-                    },
-                    {
-                        src: 'pwa-512x512.png',
-                        sizes: '512x512',
-                        type: 'image/png'
-                    }
+        {
+            name: 'reader-source',
+            apply: 'build',
+            generateBundle() {
+                const sources = [
+                    'LICENSE', 'README.md', 'Justfile', 'index.html', 'package.json',
+                    'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'scripts/models.py',
+                    'static/NOTICE.txt', 'static/mark.svg', 'static/microphone.js',
+                    'static/models/LICENSE.txt', 'src/main.ts', 'src/render.ts', 'src/speech.ts',
+                    'src/style.css', 'src/vite-env.d.ts', 'src/localSpeech.ts', 'src/models.json',
+                    'src/i18n.ts', 'src/locales', 'src/links.ts', 'src/update.ts',
+                    'tests/i18n.test.mjs', 'tests/links.test.mjs', 'tests/update.test.mjs', 'tests/matcher.test.mjs', 'tests/models_test.py',
                 ]
-            }
-        })
+                this.emitFile({
+                    type: 'asset',
+                    fileName: 'source.tar.gz',
+                    source: execFileSync('tar', ['-czf', '-', ...sources], {
+                        env: { ...process.env, COPYFILE_DISABLE: '1' },
+                    }),
+                })
+            },
+            transformIndexHtml(html) {
+                return html.replace('https://github.com/kunka-lab/teleprompter', '/source.tar.gz')
+            },
+        },
+        VitePWA({
+            registerType: 'prompt',
+            workbox: {
+                // A new worker must not wait for every tab to close. It never reloads a page.
+                skipWaiting: true,
+                // Pages come from the network, so reopening the reader gets the latest build.
+                // The precached page is the fallback; nothing with a link's text is stored.
+                navigateFallback: null,
+                directoryIndex: null,
+                runtimeCaching: [{
+                    urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.destination === 'script'
+                        && /^\/assets\/ui-[a-zA-Z-]+-[\w-]+\.js$/.test(url.pathname),
+                    handler: 'CacheFirst',
+                    options: { cacheName: 'kunka-reader-translations', expiration: { maxEntries: 20 } },
+                }, {
+                    urlPattern: ({ request, url }) => request.mode === 'navigate'
+                        && /^\/(?:index\.html|s\/[A-Za-z0-9_-]+)?$/.test(url.pathname),
+                    handler: async ({ request }) => {
+                        const abort = new AbortController()
+                        const timer = setTimeout(() => abort.abort(), 3000)
+                        try {
+                            return await fetch(request, { signal: abort.signal })
+                        } catch {
+                            return await caches.match('/index.html', { ignoreSearch: true }) ?? Response.error()
+                        } finally {
+                            clearTimeout(timer)
+                        }
+                    },
+                }],
+                globIgnores: ['models/**', '**/vosk-*.js', 'assets/ui-*.js'],
+            },
+            manifest: {
+                name: 'Kunka Teleprompter',
+                short_name: 'Kunka',
+                theme_color: '#0e0e0e',
+                background_color: '#0e0e0e',
+                display: 'standalone',
+                start_url: '/',
+                scope: '/',
+                icons: [{ src: '/mark.svg', sizes: 'any', type: 'image/svg+xml' }],
+            },
+        }),
     ],
-    build: {
-        rollupOptions: {
-            input: {
-                hub: 'index.html',
-                support: 'support/index.html',
-                app: 'app/index.html',
-                about: 'about.html',
-                privacy: 'privacy.html',
-                terms: 'terms.html',
-                changelog: 'changelog.html',
-                blog: 'blog/index.html',
-                mac: 'mac/index.html',
-                ios: 'ios/index.html',
-                ipad: 'ipad/index.html',
-                android: 'android/index.html',
-                web: 'web/index.html',
-                sentence_length_checker: 'tools/sentence-length-checker/index.html',
-                ...blogInputs,
-                ...useCaseInputs
-            }
-        }
-    }
 })
