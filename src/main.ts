@@ -48,6 +48,7 @@ async function localize(preferred: ReturnType<typeof uiLocale>) {
     if (request !== localeRequest) return false
     t = translations.t
     uiLanguage.value = translations.locale
+    byId('uiCode').textContent = translations.locale.slice(0, 2).toUpperCase()
     document.documentElement.lang = translations.locale
     document.title = t('title')
     for (const [dataset, attribute] of [['i18n', ''], ['i18n-label', 'aria-label'], ['i18n-placeholder', 'placeholder']]) {

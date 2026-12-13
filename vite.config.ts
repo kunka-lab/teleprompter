@@ -64,8 +64,8 @@ export default defineConfig({
             manifest: {
                 name: 'Kunka Teleprompter',
                 short_name: 'Kunka',
-                theme_color: '#111114',
-                background_color: '#111114',
+                theme_color: '#0e0e0e',
+                background_color: '#0e0e0e',
                 display: 'standalone',
                 start_url: '/',
                 scope: '/',
