@@ -36,10 +36,9 @@ each build and retain it with the corresponding release.
 - The script stays in the current page. The only reader preferences written to
   local storage are font size, brightness and theme. The service worker caches
   the app shell, excluding model archives and the speech runtime.
-- Say an isolated “kunka” to advance, “dash” to go back or “restart” to return
-  to the beginning. Commands depend on model vocabulary and recognition.
-  Matching suppresses command words near the reading position. A step is 80%
-  of the reading area. The brightness control dims the reader with CSS.
+- Say “restart” or “рестарт” by itself to return to the beginning. The reader
+  suppresses the command when either word appears near the reading position.
+  The brightness control dims the reader with CSS.
 - This is a standalone prototype. Browser and mobile support, external
   microphones, language accuracy and long sessions need real-device checks.
 

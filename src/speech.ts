@@ -3,11 +3,7 @@ export function clean(word: string) {
     return word.toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]/gu, '')
 }
 
-const commands = {
-    forward: ['kunka', 'кунка'],
-    back: ['dash', 'дэш', 'деш'],
-    restart: ['restart', 'рестарт'],
-}
+const restartWords = ['restart', 'рестарт']
 
 export class Matcher {
     private previous: string[] = []
@@ -29,13 +25,10 @@ export class Matcher {
         while (common < spoken.length && spoken[common] === this.previous[common]) common++
         this.previous = final ? [] : spoken
 
-        if (spoken.length === 1) {
-            for (const [action, aliases] of Object.entries(commands)) {
-                if (!aliases.includes(spoken[0])) continue
-                const nearby = this.words.slice(Math.max(0, this.index - 4), this.index + 10)
-                if (!nearby.some(word => aliases.includes(word))) {
-                    return final ? action : undefined
-                }
+        if (spoken.length === 1 && restartWords.includes(spoken[0])) {
+            const nearby = this.words.slice(Math.max(0, this.index - 4), this.index + 10)
+            if (!nearby.some(word => restartWords.includes(word))) {
+                return final ? 'restart' : undefined
             }
         }
 

@@ -106,10 +106,7 @@ export function follow(text: string, final: boolean) {
     }
     const action = matcher.accept(text, final)
     if (action === 'restart') return restart()
-    if (action) {
-        viewport.scrollBy({ top: viewport.clientHeight * (action === 'forward' ? 0.8 : -0.8), behavior: 'instant' })
-        anchor()
-    } else if (current !== matcher.index) {
+    if (current !== matcher.index) {
         highlight()
         align(true)
     }

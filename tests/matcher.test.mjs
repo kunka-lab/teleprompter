@@ -13,13 +13,24 @@ test('partial and final results advance once and tolerate skipped words', () => 
     assert.equal(clean('«Żółć!»'), 'żółć')
 })
 
-test('only an isolated final outside the current script triggers a command', () => {
-    const matcher = new Matcher(['начало', 'кунка', 'конец'])
-    assert.equal(matcher.accept('Кунка', true), undefined)
-    assert.equal(matcher.index, 2)
-    assert.equal(matcher.accept('dash', false), undefined)
-    assert.equal(matcher.accept('dash', true), 'back')
+test('only an isolated final outside the current script triggers restart', () => {
+    const matcher = new Matcher(['привет'])
+    assert.equal(matcher.accept('restart', false), undefined)
+    assert.equal(matcher.accept('restart', true), 'restart')
     assert.equal(matcher.accept('это restart', true), undefined)
     assert.equal(matcher.accept('рестарт', true), 'restart')
-    assert.equal(new Matcher(['привет']).accept('kunka', true), 'forward')
+    const scripted = new Matcher(['начало', 'рестарт', 'конец'])
+    assert.equal(scripted.accept('Рестарт', true), undefined)
+    assert.equal(scripted.index, 2)
+})
+
+test('former navigation commands are ordinary script words', () => {
+    for (const word of ['kunka', 'кунка', 'dash', 'дэш', 'деш']) {
+        const matcher = new Matcher(['привет'])
+        assert.equal(matcher.accept(word, true), undefined)
+        assert.equal(matcher.index, 0)
+        const scripted = new Matcher([word])
+        assert.equal(scripted.accept(word, true), undefined)
+        assert.equal(scripted.index, 1)
+    }
 })
