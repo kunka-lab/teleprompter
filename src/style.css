@@ -99,6 +99,8 @@ a:hover { text-decoration: underline }
   color: white;
   filter: brightness(var(--brightness));
 }
+#linkState { min-height: 100dvh; display: grid; place-content: center; gap: 20px; padding: 24px; text-align: center }
+#linkState button { min-height: 44px; color: var(--accent) }
 .light #reader { background: white; color: black }
 #viewport {
   position: absolute;

@@ -15,7 +15,7 @@ export default defineConfig({
                     'static/NOTICE.txt', 'static/mark.svg', 'static/microphone.js',
                     'static/models/LICENSE.txt', 'src/main.ts', 'src/render.ts', 'src/speech.ts',
                     'src/style.css', 'src/vite-env.d.ts', 'src/localSpeech.ts', 'src/models.json',
-                    'tests/matcher.test.mjs', 'tests/models_test.py',
+                    'src/links.ts', 'tests/links.test.mjs', 'tests/matcher.test.mjs', 'tests/models_test.py',
                 ]
                 this.emitFile({
                     type: 'asset',
@@ -32,7 +32,7 @@ export default defineConfig({
         VitePWA({
             registerType: 'prompt',
             workbox: {
-                navigateFallbackAllowlist: [/^\/(?:index\.html)?$/],
+                navigateFallbackAllowlist: [/^\/(?:index\.html|s\/[A-Za-z0-9_-]+)?(?:\?.*)?$/],
                 globIgnores: ['models/**', '**/vosk-*.js'],
             },
             manifest: {

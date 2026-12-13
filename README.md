@@ -28,6 +28,33 @@ decompression. The production footer links to a source archive made from the
 build inputs, including the model preparation script. Publish that archive with
 each build and retain it with the corresponding release.
 
+## Open a script from a link
+
+Use `/?lang=pl#text=Dzie%C5%84%20dobry` to open the reader immediately.
+Construct the fragment with `'#text=' + encodeURIComponent(text)` or
+`new URLSearchParams({ text, lang: 'pl' })` after the hash. Fragment text is
+visible to anyone with the URL and can appear in browser history. The browser
+does not send it to the HTTP server. The reader accepts up to 100,000 UTF-16
+code units. Browsers and messaging apps may impose shorter URL limits.
+
+`/?lang=uk` preselects a language on the paste form. Supported base codes are
+`ru`, `en`, `pl`, `uk`; BCP 47 tags such as `pl-PL` also work. Query `lang`
+takes priority over fragment `lang`, then the API's language. A linked script
+with missing or unsupported language opens in manual mode. The microphone
+always requires an explicit tap.
+
+For `/s/:shareId`, set the public build variable `VITE_KUNKA_API_BASE_URL`
+to the HTTPS API base (including any path prefix). Local HTTP loopback is
+supported for development. Configure the static host to rewrite `/s/:shareId`
+to `/index.html` on direct navigation. Exclude these paths from request logs.
+The reader requests `GET /public/teleprompter/scripts/:shareId` without
+credentials and expects JSON such as `{"text":"Hello","language":"en-US"}`.
+IDs use 1–256 ASCII letters, digits, underscores or hyphens. The API must
+allow the reader origin, check sharing on every request, send
+`Cache-Control: no-store`, and return 404 for closed or unknown links.
+Share routes ignore fragment text. Returning to the form clears the linked
+script and replaces the current URL with `/`.
+
 ## Voice and privacy
 
 - AudioWorklet sends mono samples to the Vosk WASM worker. One language model

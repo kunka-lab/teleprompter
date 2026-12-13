@@ -43,6 +43,7 @@
               <option value="en-US">English</option>
               <option value="pl-PL">Polski</option>
               <option value="uk-UA">Українська</option>
+              <option value="">Вручную</option>
             </select>
             <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
           </label>
@@ -54,6 +55,11 @@
       <span><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Текст и голос остаются на устройстве</span>
       <a href="https://github.com/kunka-lab/teleprompter" target="_blank" rel="noopener noreferrer">Open source / GPL-3.0 · 0.1.0</a>
     </footer>
+  </section>
+  <section id="linkState" hidden>
+    <output id="linkMessage" aria-live="polite"></output>
+    <button id="retry" hidden>Повторить</button>
+    <button id="toForm">Ввести текст вручную</button>
   </section>
   <section id="reader" hidden>
     <div id="viewport" tabindex="0" aria-label="Сценарий"><div id="words"></div></div>
