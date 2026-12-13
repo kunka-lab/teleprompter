@@ -13,6 +13,10 @@ const brightness = byId<HTMLInputElement>('brightness')
 const reader = byId('reader')
 const setup = byId('setup')
 const microphone = byId('listen')
+const settings = byId('settings')
+const panel = byId('panel')
+// Phones: the settings are a sheet that stays closed until asked for. Keep in sync with style.css.
+const compact = matchMedia('(max-width: 620px), (max-height: 560px)')
 const message = byId('message')
 const uiLanguage = byId<HTMLSelectElement>('uiLanguage')
 const defaultSpeechLanguage = locale('en')
@@ -114,7 +118,7 @@ function applySettings() {
     } catch { /* Storage is optional. */ }
 }
 
-size.value = innerWidth < 640 ? '34' : '56'
+size.value = compact.matches ? '34' : '56'
 brightness.value = '100'
 try {
     const saved = JSON.parse(localStorage.getItem('reader') ?? '{}')
@@ -156,7 +160,13 @@ function stop() {
     speech.stop()
     message.textContent = ''
 }
+function showSettings(open: boolean) {
+    settings.hidden = !open
+    panel.setAttribute('aria-expanded', String(open))
+    align()
+}
 microphone.onclick = () => {
+    if (compact.matches && !settings.hidden) showSettings(false)
     if (microphone.getAttribute('aria-pressed') === 'true') stop()
     else void speech.start(language.value)
 }
@@ -169,6 +179,7 @@ function openReader(text: string) {
     setup.hidden = true
     linkState.hidden = true
     reader.hidden = false
+    if (compact.matches) showSettings(false)
     renderScript(text, language.value || undefined)
     byId('words').lang = language.value
     microphone.hidden = !language.value
@@ -263,12 +274,16 @@ void localize(preferredLocale()).then(() => {
     void openLink()
 })
 byId('restart').onclick = restart
-byId('panel').onclick = () => {
-    const settings = byId('settings')
-    settings.hidden = !settings.hidden
-    byId('panel').setAttribute('aria-expanded', String(!settings.hidden))
-    align()
-}
+panel.onclick = () => showSettings(settings.hidden === true)
+// A window resized between the two layouts takes the new layout's default.
+compact.onchange = () => showSettings(!compact.matches)
+document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+    button.onclick = () => {
+        // The range input clamps the value to its limits.
+        size.value = String(Number(size.value) + Number(button.dataset.step))
+        size.dispatchEvent(new Event('input'))
+    }
+})
 window.addEventListener('resize', () => {
     if (!reader.hidden) align()
 })

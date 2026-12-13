@@ -5,6 +5,12 @@ language, start reading and use the microphone button. Grant access and wait for
 the listening status. Tap the text to resume there. If audio is unavailable,
 scroll manually.
 
+On a phone (up to 620 px wide or 560 px high) the text takes the screen and the
+settings are a closed sheet. Upright, the buttons form one row at the bottom over
+the dimmed text;
+sideways, they sit in the right column and a handle at the bottom opens the
+sheet.
+
 ## Local setup
 
 Use Node.js 22.13+ (22.x) or 24, npm, Python 3.9+, curl and tar.

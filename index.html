@@ -74,8 +74,13 @@
     </div>
     <aside id="settings">
       <button class="theme icon" data-i18n-label="theme"><svg><use href="#sun"/></svg></button>
-      <label><span aria-hidden="true">Aa</span><input type="range" min="22" max="104" id="size" data-i18n-label="textSize"></label>
-      <label><svg><use href="#sun"/></svg><input type="range" min="20" max="100" id="brightness" data-i18n-label="brightness"></label>
+      <div class="setting">
+        <span class="caption" aria-hidden="true">Aa</span>
+        <button type="button" class="icon step" data-step="-2" data-i18n-label="textSmaller">A</button>
+        <input type="range" min="22" max="104" id="size" data-i18n-label="textSize">
+        <button type="button" class="icon step" data-step="2" data-i18n-label="textLarger">A</button>
+      </div>
+      <label class="setting"><svg><use href="#sun"/></svg><input type="range" min="20" max="100" id="brightness" data-i18n-label="brightness"></label>
       <button class="icon" id="restart" data-i18n-label="restart"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
     </aside>
     <button id="listen" aria-pressed="false"><svg><use href="#mic"/></svg><span></span></button>

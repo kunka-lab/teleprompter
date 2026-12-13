@@ -24,6 +24,8 @@
     "settings": "Seaded",
     "theme": "Vaheta teemat",
     "textSize": "Teksti suurus",
+    "textSmaller": "Väiksem tekst",
+    "textLarger": "Suurem tekst",
     "brightness": "Heledus",
     "restart": "Tagasi algusesse",
     "startMic": "Lülita mikrofon sisse",
