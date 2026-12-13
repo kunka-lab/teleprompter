@@ -1,0 +1,22 @@
+{
+  "ru": {
+    "name": "vosk-model-small-ru-0.22",
+    "bytes": 46236750,
+    "sha256": "961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4"
+  },
+  "en": {
+    "name": "vosk-model-small-en-us-0.15",
+    "bytes": 41205931,
+    "sha256": "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
+  },
+  "pl": {
+    "name": "vosk-model-small-pl-0.22",
+    "bytes": 52979372,
+    "sha256": "c4cd16498ea544f446f9e9a55cbd602b71cfe5a2b6f2b0834d81e1b6fce15f0d"
+  },
+  "uk": {
+    "name": "vosk-model-small-uk-v3-nano",
+    "bytes": 77622640,
+    "sha256": "d6b50be0a2d20f891720f3a83c98290bb2d396fd666142dbf716e8ad302f8233"
+  }
+}
