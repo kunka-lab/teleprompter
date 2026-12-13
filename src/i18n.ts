@@ -19,16 +19,16 @@ type UiLocale = keyof typeof localeNames
 export type Message = keyof typeof english | 'wordCount'
 
 const loaders = {
-    es: () => import('./locales/ui-es.json', { with: { type: 'json' } }),
-    de: () => import('./locales/ui-de.json', { with: { type: 'json' } }),
-    fr: () => import('./locales/ui-fr.json', { with: { type: 'json' } }),
-    'pt-BR': () => import('./locales/ui-pt-BR.json', { with: { type: 'json' } }),
-    ru: () => import('./locales/ui-ru.json', { with: { type: 'json' } }),
-    uk: () => import('./locales/ui-uk.json', { with: { type: 'json' } }),
-    pl: () => import('./locales/ui-pl.json', { with: { type: 'json' } }),
-    et: () => import('./locales/ui-et.json', { with: { type: 'json' } }),
-    it: () => import('./locales/ui-it.json', { with: { type: 'json' } }),
-    ja: () => import('./locales/ui-ja.json', { with: { type: 'json' } }),
+    es: () => import('./locales/ui-es.json'),
+    de: () => import('./locales/ui-de.json'),
+    fr: () => import('./locales/ui-fr.json'),
+    'pt-BR': () => import('./locales/ui-pt-BR.json'),
+    ru: () => import('./locales/ui-ru.json'),
+    uk: () => import('./locales/ui-uk.json'),
+    pl: () => import('./locales/ui-pl.json'),
+    et: () => import('./locales/ui-et.json'),
+    it: () => import('./locales/ui-it.json'),
+    ja: () => import('./locales/ui-ja.json'),
 } satisfies Record<Exclude<UiLocale, 'en'>, () => Promise<{ default: typeof english }>>
 
 export function uiLocale(value: string | null) {

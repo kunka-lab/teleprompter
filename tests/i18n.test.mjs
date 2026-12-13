@@ -1,8 +1,23 @@
-import { test } from 'node:test'
+import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { loadLocale, localeNames, uiLocale } from '../src/i18n.ts'
+import { createServer } from 'vite'
 import { locale, parseLink } from '../src/links.ts'
+
+const vite = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, ws: false, watch: null, preTransformRequests: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+})
+after(() => vite.close())
+const { loadLocale, localeNames, uiLocale } = await vite.ssrLoadModule('/src/i18n.ts')
+
+test('Vite serves lazy translation catalogs as JavaScript modules', async () => {
+    const entry = await vite.transformRequest('/src/i18n.ts')
+    const catalog = await vite.transformRequest('/src/locales/ui-fr.json?import')
+    assert.match(entry.code, /import\(["']\/src\/locales\/ui-fr\.json\?import["']\)/)
+    assert.match(catalog.code, /export default/)
+})
 
 test('all UI catalogs cover the same UI keys and plural inputs', async () => {
     const readCatalog = async code => JSON.parse(await readFile(
