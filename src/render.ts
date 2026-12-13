@@ -1,5 +1,5 @@
 // Adapted from VoicePrompter's renderer and active line positioning, 2026-12-13.
-import { clean, Matcher } from './speech'
+import { clean, Matcher, scriptTokens } from './speech'
 
 const viewport = document.querySelector<HTMLElement>('#viewport')!
 const content = document.querySelector<HTMLElement>('#words')!
@@ -9,12 +9,12 @@ let current = 0
 let manual = false
 let settleTimer = 0
 
-export function renderScript(text: string) {
+export function renderScript(text: string, language?: string) {
     content.replaceChildren()
     const words: string[] = []
     spans = []
     const fragment = document.createDocumentFragment()
-    for (const token of text.trim().split(/(\s+)/)) {
+    for (const token of scriptTokens(text, language)) {
         const word = clean(token)
         if (!word) {
             fragment.append(token)
@@ -28,7 +28,7 @@ export function renderScript(text: string) {
         fragment.append(span)
     }
     content.append(fragment)
-    matcher = new Matcher(words)
+    matcher = new Matcher(words, language)
     current = 0
     restart()
 }

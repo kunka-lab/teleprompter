@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Matcher, clean } from '../src/speech.ts'
+import { Matcher, clean, scriptTokens } from '../src/speech.ts'
 
 test('partial and final results advance once and tolerate skipped words', () => {
     const matcher = new Matcher(['все', 'это', 'было', 'все', 'снова'])
@@ -33,4 +33,15 @@ test('former navigation commands are ordinary script words', () => {
         assert.equal(scripted.accept(word, true), undefined)
         assert.equal(scripted.index, 1)
     }
+})
+
+test('Japanese speech follows unspaced script across transcript word boundaries', () => {
+    const script = '次は、テレプロンプターです。'
+    const tokens = scriptTokens(script, 'ja-JP')
+    assert.equal(tokens.join(''), script)
+    const matcher = new Matcher(tokens.map(clean).filter(Boolean), 'ja-JP')
+    matcher.accept('次は テレ', false)
+    assert.equal(matcher.index, 4)
+    matcher.accept('次 は ﾃﾚﾌﾟﾛﾝﾌﾟﾀｰ です', true)
+    assert.equal(matcher.index, 12)
 })

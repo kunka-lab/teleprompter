@@ -16,6 +16,7 @@
     "vite-plugin-pwa": "^0.16.7"
   },
   "dependencies": {
+    "i18next": "27.2.12",
     "vosk-browser": "0.0.8"
   },
   "license": "GPL-3.0-only"

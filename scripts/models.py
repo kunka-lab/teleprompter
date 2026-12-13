@@ -1,5 +1,6 @@
 """Repackage pinned Alpha Cephei ZIPs in vosk-browser's model/ tar format."""
 
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -15,9 +16,9 @@ OUTPUT = ROOT / "static/models"
 
 
 def repackage(archive, bundle, name):
-    with zipfile.ZipFile(archive) as source, tarfile.open(
-        bundle, "w:gz", compresslevel=4, format=tarfile.USTAR_FORMAT
-    ) as target:
+    with (zipfile.ZipFile(archive) as source, bundle.open("wb") as file,
+          gzip.GzipFile(filename="", mode="wb", fileobj=file, mtime=0, compresslevel=4) as compressed,
+          tarfile.open(fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT) as target):
         directories = {parent for entry in source.infolist()
                        for parent in Path(entry.filename).relative_to(name).parents}
         for directory in sorted(directories):
@@ -38,7 +39,7 @@ def repackage(archive, bundle, name):
 def prepare(model):
     name = model["name"]
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix=".model-") as temp:
         archive = Path(temp) / f"{name}.zip"
         url = f"https://alphacephei.com/vosk/models/{name}.zip"
         print(f"Preparing {name}", flush=True)

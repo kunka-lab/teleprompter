@@ -1,7 +1,8 @@
 import './style.css'
 import { align, follow, renderScript, restart } from './render'
 import { LocalSpeech } from './localSpeech'
-import { fetchScript, LinkError, locale, parseLink } from './links'
+import { fetchScript, LinkError, locale, parseLink, speechLanguages } from './links'
+import { loadLocale, localeNames, uiLocale, type Message } from './i18n'
 import { watchBuild } from './update'
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -13,12 +14,70 @@ const reader = byId('reader')
 const setup = byId('setup')
 const microphone = byId('listen')
 const message = byId('message')
-const declension = new Intl.PluralRules('ru')
+const uiLanguage = byId<HTMLSelectElement>('uiLanguage')
+const defaultSpeechLanguage = locale('en')
+const microphoneLabel = microphone.querySelector('span')!
+const uiPreference = 'ui-language'
+let t: (key: Message, count?: number) => string
+
+for (const [code, name] of Object.entries(localeNames)) {
+    const option = new Option(name, code)
+    option.lang = code
+    uiLanguage.add(option)
+}
+for (const code of speechLanguages) {
+    const option = new Option(localeNames[uiLocale(code)], code)
+    option.lang = code
+    language.add(option)
+}
+
+function preferredLocale() {
+    const query = new URLSearchParams(location.search).get('ui')
+    if (query !== null) return uiLocale(query)
+    try {
+        return uiLocale(localStorage.getItem(uiPreference))
+    } catch {
+        return 'en'
+    }
+}
+
+let localeRequest = 0
+async function localize(preferred: ReturnType<typeof uiLocale>) {
+    const request = ++localeRequest
+    const translations = await loadLocale(preferred)
+    if (request !== localeRequest) return false
+    t = translations.t
+    uiLanguage.value = translations.locale
+    document.documentElement.lang = translations.locale
+    document.title = t('title')
+    for (const [dataset, attribute] of [['i18n', ''], ['i18n-label', 'aria-label'], ['i18n-placeholder', 'placeholder']]) {
+        for (const element of document.querySelectorAll(`[data-${dataset}]`)) {
+            const key = element.getAttribute(`data-${dataset}`) as Message
+            if (attribute) element.setAttribute(attribute, t(key))
+            else element.textContent = t(key)
+        }
+    }
+    microphoneLabel.textContent = t('startMic')
+    updateDraft()
+    return true
+}
+
+uiLanguage.onchange = async () => {
+    const selected = uiLocale(uiLanguage.value)
+    if (!await localize(selected)) return
+    try {
+        localStorage.setItem(uiPreference, selected)
+    } catch { /* Storage is optional. */ }
+    const url = new URL(location.href)
+    if (url.searchParams.has('ui')) {
+        url.searchParams.set('ui', selected)
+        history.replaceState(history.state, '', url)
+    }
+}
 
 function updateDraft() {
     const count = draft.value.match(/\S+/g)?.length ?? 0
-    const form = declension.select(count)
-    byId('count').textContent = count + ' ' + (form === 'one' ? 'слово' : form === 'few' ? 'слова' : 'слов')
+    byId('count').textContent = t('wordCount', count)
     byId<HTMLButtonElement>('start').disabled = count === 0
     byId('sample').hidden = count > 0
     byId('clear').hidden = count === 0
@@ -26,8 +85,8 @@ function updateDraft() {
 
 draft.oninput = updateDraft
 byId('sample').onclick = () => {
-    draft.value = 'Доброе утро! Сегодня мы попробуем прочитать текст с телесуфлёра.\n\nДля начала сделайте глубокий вдох. Посмотрите в камеру и представьте, что разговариваете с хорошим другом.\n\nГоворите в привычном темпе. Если хочется остановиться и собрать мысли, сделайте паузу. Текст подождёт.\n\nА теперь продолжим. Чтобы вернуться к нужной фразе, коснитесь первого слова и начните читать с него.'
-    language.value = 'ru-RU'
+    draft.value = t('example')
+    language.value = locale(document.documentElement.lang)
     updateDraft()
 }
 byId('clear').onclick = () => {
@@ -35,7 +94,6 @@ byId('clear').onclick = () => {
     updateDraft()
     draft.focus()
 }
-updateDraft()
 
 const wave = document.querySelector('.wave')!
 for (let i = 0; i < 51; i++) {
@@ -78,19 +136,19 @@ const speech = new LocalSpeech({
     onText: follow,
     onStatus(status) {
         microphone.setAttribute('aria-pressed', String(status !== 'idle'))
-        microphone.querySelector('span')!.textContent = {
-            loading: 'Отменить загрузку',
-            listening: 'Остановить микрофон',
-            idle: 'Включить микрофон',
-        }[status]
-        if (status === 'loading') message.textContent = 'Загружаю модель. Дождитесь «Слушаю»'
-        else if (status === 'listening') message.textContent = 'Слушаю'
+        microphoneLabel.textContent = t(({
+            loading: 'cancelLoading',
+            listening: 'stopMic',
+            idle: 'startMic',
+        } as const)[status])
+        if (status === 'loading') message.textContent = t('loadingModel')
+        else if (status === 'listening') message.textContent = t('listening')
         else {
             follow('', true)
             message.textContent = ''
         }
     },
-    onError(error) { message.textContent = error },
+    onError(error) { message.textContent = t(error) },
 })
 
 function stop() {
@@ -110,9 +168,10 @@ function openReader(text: string) {
     setup.hidden = true
     linkState.hidden = true
     reader.hidden = false
-    renderScript(text)
+    renderScript(text, language.value || undefined)
+    byId('words').lang = language.value
     microphone.hidden = !language.value
-    message.textContent = language.value ? '' : 'Ручная прокрутка'
+    message.textContent = language.value ? '' : t('manualScroll')
     if (microphone.hidden) byId('viewport').focus()
     else microphone.focus()
 }
@@ -125,9 +184,12 @@ function showForm() {
     pending?.abort()
     stop()
     if (fromLink) {
-        history.replaceState(null, '', '/')
+        const url = new URL('/', location.origin)
+        const ui = new URLSearchParams(location.search).get('ui')
+        if (ui !== null) url.searchParams.set('ui', ui)
+        history.replaceState(null, '', url)
         draft.value = ''
-        language.value = 'ru-RU'
+        language.value = defaultSpeechLanguage
         updateDraft()
         fromLink = false
     }
@@ -150,7 +212,7 @@ async function openLink() {
     linkState.hidden = false
     retry.hidden = true
     const notice = byId('linkMessage')
-    notice.textContent = 'Загружаю сценарий…'
+    notice.textContent = t('loadingScript')
     const request = new AbortController()
     pending = request
     const timer = window.setTimeout(() => request.abort('timeout'), 15_000)
@@ -158,7 +220,8 @@ async function openLink() {
         const link = parseLink(new URL(location.href))
         if (link.kind === 'form') {
             fromLink = false
-            language.value = link.language === null ? 'ru-RU' : locale(link.language)
+            language.value = link.language === null ? defaultSpeechLanguage : locale(link.language)
+            restoreDraft()
             linkState.hidden = true
             setup.hidden = false
             return
@@ -171,28 +234,33 @@ async function openLink() {
         openReader(script.text)
     } catch (error) {
         if (request.signal.aborted && request.signal.reason !== 'timeout') return
-        notice.textContent = error instanceof LinkError ? error.message : 'Не удалось загрузить сценарий.'
+        notice.textContent = t(error instanceof LinkError ? error.key : 'linkLoadFailed')
         retry.hidden = error instanceof LinkError
     } finally {
         clearTimeout(timer)
     }
 }
-retry.onclick = openLink
-window.addEventListener('hashchange', openLink)
-void openLink()
-
 // The notice lives on the form, so it cannot show up or reload while a script is being read.
 const checkBuild = watchBuild(() => { byId('update').hidden = false })
 byId('reload').onclick = () => {
     history.replaceState({ draft: draft.value, language: language.value }, '')
     location.reload()
 }
-if (history.state?.draft) {
-    draft.value = history.state.draft
-    language.value = history.state.language
+function restoreDraft() {
+    const saved = history.state
+    if (!saved?.draft) return
+    draft.value = saved.draft
+    language.value = locale(saved.language)
     updateDraft()
     history.replaceState(null, '')
 }
+
+void localize(preferredLocale()).then(() => {
+    retry.onclick = openLink
+    window.addEventListener('hashchange', openLink)
+    window.addEventListener('pagehide', () => { speech.dispose() })
+    void openLink()
+})
 byId('restart').onclick = restart
 byId('panel').onclick = () => {
     const settings = byId('settings')
@@ -202,8 +270,4 @@ byId('panel').onclick = () => {
 }
 window.addEventListener('resize', () => {
     if (!reader.hidden) align()
-})
-window.addEventListener('pagehide', () => {
-    stop()
-    speech.dispose()
 })

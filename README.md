@@ -2,7 +2,8 @@
 
 A standalone, local-first browser reader. Paste a script, choose its spoken
 language, start reading and use the microphone button. Grant access and wait for
-«Слушаю». Tap a word to resume there. If audio is unavailable, scroll manually.
+the listening status. Tap the text to resume there. If audio is unavailable,
+scroll manually.
 
 ## Local setup
 
@@ -17,11 +18,12 @@ npm run dev
 Open the root URL on localhost. A phone needs HTTPS. For Russian only, use
 `npm run models -- ru`. Model preparation downloads the pinned Alpha Cephei ZIPs,
 checks their size and SHA-256, then repacks them locally. Each prepared language
-adds about 40–78 MB to the static build. Without the matching archive the reader
-still works manually.
+adds about 30–75 MiB to the static build. Without the matching archive the
+reader still works manually.
 
 `just quality` runs `npm test` and `npm run build` (typecheck and production
-build). Prepare models **before** building for microphone use. Run
+build). Run `just release-build` to prepare all pinned models before building for
+release. Run
 `npm run preview` to serve `dist/`. Only distribute the production output at
 the origin root. Serve .tar.gz files as binary downloads without transparent
 decompression. The production footer links to a source archive made from the
@@ -33,7 +35,7 @@ each build and retain it with the corresponding release.
 Pages are loaded from the network, with the precached build as the fallback when
 offline or after 3 seconds, so reopening the reader gets the latest release. A
 tab left open compares its bundles with the server's when it becomes visible,
-on return to the form and every 15 minutes, then offers «Обновить» on the form.
+on return to the form and every 15 minutes, then offers an update on the form.
 Nothing reloads on its own, and the reading view shows no notice. Serve
 `index.html` and `sw.js` without long-lived HTTP caching.
 
@@ -42,7 +44,15 @@ second load: the first one installs the new service worker.
 
 ## Open a script from a link
 
-Use `/?lang=pl#text=Dzie%C5%84%20dobry` to open the reader immediately.
+Use `/?ui=de&lang=pl#text=Dzie%C5%84%20dobry` to open Polish text in a German
+interface. The `ui` parameter sets the interface language. The standalone
+language selector remembers an explicit choice and the default is English.
+Interface catalogs live in `src/locales` and cover `en`, `es`, `de`, `fr`,
+`pt-BR`, `ru`, `uk`, `pl`, `et`, `it`, and `ja`. English is bundled as a
+fallback. The selected translation is loaded separately and can be cached
+after use.
+
+`lang` independently sets the language of the spoken script.
 Construct the fragment with `'#text=' + encodeURIComponent(text)` or
 `new URLSearchParams({ text, lang: 'pl' })` after the hash. Fragment text is
 visible to anyone with the URL and can appear in browser history. The browser
@@ -50,10 +60,11 @@ does not send it to the HTTP server. The reader accepts up to 100,000 UTF-16
 code units. Browsers and messaging apps may impose shorter URL limits.
 
 `/?lang=uk` preselects a language on the paste form. Supported base codes are
-`ru`, `en`, `pl`, `uk`; BCP 47 tags such as `pl-PL` also work. Query `lang`
-takes priority over fragment `lang`, then the API's language. A linked script
-with missing or unsupported language opens in manual mode. The microphone
-always requires an explicit tap.
+`en`, `es`, `de`, `fr`, `pt`, `ru`, `uk`, `pl`, `it`, and `ja`. BCP 47
+tags such as `pl-PL` and `pt-BR` also work. Query `lang` takes priority over
+fragment `lang`, then the API's language. A linked script with missing or
+unsupported language opens in manual mode. Estonian voice tracking is pending
+device validation. The microphone always requires an explicit tap.
 
 For `/s/:shareId`, set the public build variable `VITE_KUNKA_API_BASE_URL`
 to the HTTPS API base (including any path prefix). Local HTTP loopback is
@@ -65,15 +76,15 @@ IDs use 1–256 ASCII letters, digits, underscores or hyphens. The API must
 allow the reader origin, check sharing on every request, send
 `Cache-Control: no-store`, and return 404 for closed or unknown links.
 Share routes ignore fragment text. Returning to the form clears the linked
-script and replaces the current URL with `/`.
+script and keeps the selected interface language.
 
 ## Voice and privacy
 
 - AudioWorklet sends mono samples to the Vosk WASM worker. One language model
   loads on demand. The browser may cache its files in IndexedDB. No cloud
   transcription, camera capture, accounts or analytics.
-- The script stays in the current page. The only reader preferences written to
-  local storage are font size, brightness and theme. The service worker caches
+- The script stays in the current page. The reader writes font size, brightness,
+  theme and explicitly selected interface language to local storage. The service worker caches
   the app shell, excluding model archives and the speech runtime.
 - Say “restart” or “рестарт” by itself to return to the beginning. The reader
   suppresses the command when either word appears near the reading position.

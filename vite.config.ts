@@ -15,7 +15,8 @@ export default defineConfig({
                     'static/NOTICE.txt', 'static/mark.svg', 'static/microphone.js',
                     'static/models/LICENSE.txt', 'src/main.ts', 'src/render.ts', 'src/speech.ts',
                     'src/style.css', 'src/vite-env.d.ts', 'src/localSpeech.ts', 'src/models.json',
-                    'src/links.ts', 'src/update.ts', 'tests/links.test.mjs', 'tests/update.test.mjs', 'tests/matcher.test.mjs', 'tests/models_test.py',
+                    'src/i18n.ts', 'src/locales', 'src/links.ts', 'src/update.ts',
+                    'tests/i18n.test.mjs', 'tests/links.test.mjs', 'tests/update.test.mjs', 'tests/matcher.test.mjs', 'tests/models_test.py',
                 ]
                 this.emitFile({
                     type: 'asset',
@@ -39,6 +40,11 @@ export default defineConfig({
                 navigateFallback: null,
                 directoryIndex: null,
                 runtimeCaching: [{
+                    urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.destination === 'script'
+                        && /^\/assets\/ui-[a-zA-Z-]+-[\w-]+\.js$/.test(url.pathname),
+                    handler: 'CacheFirst',
+                    options: { cacheName: 'kunka-reader-translations', expiration: { maxEntries: 20 } },
+                }, {
                     urlPattern: ({ request, url }) => request.mode === 'navigate'
                         && /^\/(?:index\.html|s\/[A-Za-z0-9_-]+)?$/.test(url.pathname),
                     handler: async ({ request }) => {
@@ -53,10 +59,10 @@ export default defineConfig({
                         }
                     },
                 }],
-                globIgnores: ['models/**', '**/vosk-*.js'],
+                globIgnores: ['models/**', '**/vosk-*.js', 'assets/ui-*.js'],
             },
             manifest: {
-                name: 'Kunka Телесуфлёр',
+                name: 'Kunka Teleprompter',
                 short_name: 'Kunka',
                 theme_color: '#111114',
                 background_color: '#111114',

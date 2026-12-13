@@ -15,6 +15,9 @@ class ModelArchiveTest(unittest.TestCase):
             with zipfile.ZipFile(archive, "w") as source:
                 source.writestr("source/graph/phones/example", b"speech")
             repackage(archive, bundle, "source")
+            second = Path(temp) / "second.tar.gz"
+            repackage(archive, second, "source")
+            self.assertEqual(bundle.read_bytes(), second.read_bytes())
             with tarfile.open(bundle) as result:
                 self.assertEqual(result.getnames(), [
                     "model", "model/graph", "model/graph/phones", "model/graph/phones/example"

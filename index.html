@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#111114">
   <link rel="icon" href="/mark.svg">
-  <title>Телесуфлёр · Kunka</title>
+  <title>Teleprompter · Kunka</title>
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -16,69 +16,66 @@
     <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
   </svg>
-  <section id="setup">
+  <section id="setup" hidden>
     <header>
       <img src="/mark.svg" width="34" height="34" alt=""><strong>Kunka</strong>
-      <button class="theme icon" aria-label="Сменить тему"><svg><use href="#sun"/></svg></button>
+      <select id="uiLanguage" data-i18n-label="interfaceLanguage"></select>
+      <button class="theme icon" data-i18n-label="theme"><svg><use href="#sun"/></svg></button>
     </header>
     <main>
       <div id="update" role="status" hidden>
-        Вышла новая версия
-        <button type="button" id="reload">Обновить</button>
+        <span data-i18n="newVersion"></span>
+        <button type="button" id="reload" data-i18n="refresh"></button>
       </div>
       <div class="heading">
-        <h1>Телесуфлёр</h1>
+        <h1 data-i18n="heading"></h1>
         <div class="wave" aria-hidden="true"></div>
       </div>
-      <p>Вставьте текст и включите микрофон. Строки будут двигаться в такт вашей речи.</p>
+      <p data-i18n="intro"></p>
       <form>
         <div class="paper">
-          <textarea id="draft" maxlength="100000" aria-label="Текст сценария" placeholder="Напишите или вставьте текст сценария…" spellcheck="false"></textarea>
+          <textarea id="draft" maxlength="100000" data-i18n-label="script" data-i18n-placeholder="placeholder" spellcheck="false"></textarea>
           <div class="tools">
-            <button type="button" id="sample">Вставить пример</button>
-            <button type="button" id="clear" hidden>Очистить</button>
+            <button type="button" id="sample" data-i18n="useExample"></button>
+            <button type="button" id="clear" data-i18n="clear" hidden></button>
             <span id="count"></span>
           </div>
         </div>
         <div class="actions">
           <label><svg><use href="#mic"/></svg>
-            <select id="language" aria-label="Язык распознавания">
-              <option value="ru-RU">Русский</option>
-              <option value="en-US">English</option>
-              <option value="pl-PL">Polski</option>
-              <option value="uk-UA">Українська</option>
-              <option value="">Вручную</option>
+            <select id="language" data-i18n-label="speechLanguage">
+              <option value="" data-i18n="manual"></option>
             </select>
             <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
           </label>
-          <button type="submit" id="start" disabled>Начать чтение <svg><use href="#arrow"/></svg></button>
+          <button type="submit" id="start" disabled><span data-i18n="start"></span><svg><use href="#arrow"/></svg></button>
         </div>
       </form>
     </main>
     <footer>
-      <span><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Текст и голос остаются на устройстве</span>
-      <a href="https://github.com/kunka-lab/teleprompter" target="_blank" rel="noopener noreferrer">Open source / GPL-3.0 · 0.1.0</a>
+      <span><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-i18n="privacy"></span></span>
+      <a href="https://github.com/kunka-lab/teleprompter" target="_blank" rel="noopener noreferrer" data-i18n="openSource"></a>
     </footer>
   </section>
   <section id="linkState" hidden>
     <output id="linkMessage" aria-live="polite"></output>
-    <button id="retry" hidden>Повторить</button>
-    <button id="toForm">Ввести текст вручную</button>
+    <button id="retry" data-i18n="retry" hidden></button>
+    <button id="toForm" data-i18n="enterManually"></button>
   </section>
   <section id="reader" hidden>
-    <div id="viewport" tabindex="0" aria-label="Сценарий"><div id="words"></div></div>
+    <div id="viewport" tabindex="0" data-i18n-label="script"><div id="words"></div></div>
     <div class="top">
-      <button class="icon" id="back" aria-label="Вернуться к тексту"><svg><use href="#arrow"/></svg></button>
+      <button class="icon" id="back" data-i18n-label="back"><svg><use href="#arrow"/></svg></button>
       <output id="message" aria-live="polite"></output>
-      <button class="icon" id="panel" aria-controls="settings" aria-expanded="true" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
+      <button class="icon" id="panel" aria-controls="settings" aria-expanded="true" data-i18n-label="settings"><svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
     </div>
     <aside id="settings">
-      <button class="theme icon" aria-label="Сменить тему"><svg><use href="#sun"/></svg></button>
-      <label>Аа<input type="range" min="22" max="104" id="size" aria-label="Размер текста"></label>
-      <label><svg><use href="#sun"/></svg><input type="range" min="20" max="100" id="brightness" aria-label="Яркость"></label>
-      <button class="icon" id="restart" aria-label="В начало"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
+      <button class="theme icon" data-i18n-label="theme"><svg><use href="#sun"/></svg></button>
+      <label><span aria-hidden="true">Aa</span><input type="range" min="22" max="104" id="size" data-i18n-label="textSize"></label>
+      <label><svg><use href="#sun"/></svg><input type="range" min="20" max="100" id="brightness" data-i18n-label="brightness"></label>
+      <button class="icon" id="restart" data-i18n-label="restart"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
     </aside>
-    <button id="listen" aria-pressed="false"><svg><use href="#mic"/></svg><span>Включить микрофон</span></button>
+    <button id="listen" aria-pressed="false"><svg><use href="#mic"/></svg><span></span></button>
   </section>
   <script type="module" src="/src/main.ts"></script>
 </body>

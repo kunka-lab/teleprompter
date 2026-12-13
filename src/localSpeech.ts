@@ -1,9 +1,10 @@
 import type { Model } from 'vosk-browser'
 import models from './models.json'
+import type { Message } from './i18n'
 
 interface Events {
     onStatus(status: 'loading' | 'listening' | 'idle'): void
-    onError(message: string): void
+    onError(message: Message): void
     onText(text: string, final: boolean): void
 }
 
@@ -21,9 +22,9 @@ export class LocalSpeech {
         if (this.context) return
         const code = language.toLowerCase().split('-')[0]
         const model = Object.entries(models).find(([key]) => key === code)?.[1]
-        if (!model) return this.events.onError('Для этого языка доступна ручная прокрутка.')
+        if (!model) return this.events.onError('manualScroll')
         if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) {
-            return this.events.onError('Для микрофона откройте страницу по HTTPS или на localhost в современном браузере.')
+            return this.events.onError('micUnavailable')
         }
 
         this.events.onStatus('loading')
@@ -32,12 +33,12 @@ export class LocalSpeech {
             const context = new AudioContext()
             session = context
             this.context = context
-            const fail = (message: string) => {
+            const fail = (message: Message) => {
                 if (context !== this.context) return
                 this.stop()
                 this.events.onError(message)
             }
-            const unavailable = () => fail('Не удалось запустить распознавание. Проверьте доступность языковой модели.')
+            const unavailable = () => fail('modelUnavailable')
             // Both operations must begin in the user gesture, especially on iOS.
             const resume = context.resume()
             const capture = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
@@ -46,7 +47,7 @@ export class LocalSpeech {
                     stream.getTracks().forEach(track => track.stop())
                 } else {
                     this.stream = stream
-                    stream.getAudioTracks()[0].onended = () => fail('Микрофон отключён.')
+                    stream.getAudioTracks()[0].onended = () => fail('micDisconnected')
                 }
                 return stream
             }), resume])
@@ -95,8 +96,8 @@ export class LocalSpeech {
             if (session !== this.context) return
             this.stop()
             this.events.onError(error instanceof DOMException && error.name === 'NotAllowedError'
-                ? 'Разрешите доступ к микрофону в настройках браузера.'
-                : 'Не удалось включить микрофон или загрузить языковую модель.')
+                ? 'micDenied'
+                : 'micFailed')
         }
     }
 
