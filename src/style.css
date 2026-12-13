@@ -145,7 +145,9 @@ a:hover { text-decoration: underline }
   letter-spacing: -.025em;
   font-weight: 550;
 }
-#reader:has(#settings[hidden]) #words { padding-right: max(var(--gutter), env(safe-area-inset-right)) }
+@media (min-width: 620.02px) and (min-height: 560.02px) {
+  #reader:has(#settings[hidden]) #words { padding-right: max(var(--gutter), env(safe-area-inset-right)) }
+}
 #words span { cursor: pointer }
 .read { opacity: .48 }
 .current { color: var(--accent) }
@@ -171,7 +173,8 @@ a:hover { text-decoration: underline }
   width: 52px;
   padding: 4px 0;
 }
-#settings label { flex-direction: column; font-size: 18px; font-weight: 600 }
+#settings .setting { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 18px; font-weight: 600 }
+#settings .step { display: none }
 input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 38px; height: clamp(60px, 16dvh, 148px); accent-color: var(--accent); margin: 0 }
 #listen { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); border-radius: 50px; white-space: nowrap; gap: 10px }
 #listen[aria-pressed=true] { background: var(--surface); color: var(--text); border: 1px solid var(--border) }
@@ -190,16 +193,68 @@ input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 38px; heig
   .actions label svg:first-child { margin-right: 76px }
   select { padding: 0 24px 0 36px; font-size: 15px }
   footer { flex-direction: column; align-items: flex-start; font-size: 12px }
-  #listen { font-size: 15px; min-height: 48px; padding: 0 18px }
 }
 @media (max-width: 380px) {
   .actions { align-items: stretch; flex-direction: column }
   .actions label svg:last-child { margin-left: auto }
 }
-@media (max-height: 560px) {
-  #settings { top: max(60px, env(safe-area-inset-top)); bottom: 8px; transform: none; overflow: auto; gap: 6px }
-  #settings label { gap: 4px }
-  #settings .icon { height: 36px }
-  input[type=range] { height: max(42px, calc(50dvh - 112px)) }
-  #listen { min-height: 42px; bottom: 10px }
+/* Phone reader. The text gets the screen; the settings are a sheet opened from one button. */
+@media (max-width: 620px), (max-height: 560px) {
+  #viewport { mask-image: linear-gradient(transparent, black 10%, black 90%, transparent) }
+  .top { display: contents }
+  #back, #panel, #listen { position: absolute; z-index: 2; width: 48px; height: 48px; min-height: 48px; transform: none }
+  #listen { left: auto; padding: 0; border-radius: 50%; gap: 0 }
+  #listen span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  #panel[aria-expanded=true] { border-color: var(--accent); color: var(--accent) }
+  #message { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: max-content; max-width: 70% }
+  #settings { z-index: 1; top: auto; bottom: 0; width: auto; transform: none; border-bottom: 0; border-radius: 22px 22px 0 0 }
+  #settings .setting { flex-direction: row; gap: 4px; min-width: 0 }
+  #settings .caption { display: none }
+  #settings .step { display: flex; font-size: 14px }
+  #settings .step[data-step="2"] { font-size: 24px }
+  #settings label svg { width: 44px; flex-shrink: 0 }
+  #settings input[type=range] { writing-mode: horizontal-tb; direction: ltr; flex: 1; min-width: 0; width: auto; height: 44px }
+  #settings .theme, #restart { border: 1px solid var(--border) }
+  /* The buttons let the text show through. */
+  .top #back, .top #panel { background: color-mix(in srgb, var(--surface) 60%, transparent) }
+  #listen { background: color-mix(in srgb, var(--brand) 78%, transparent) }
+  #listen[aria-pressed=true] { background: color-mix(in srgb, var(--surface) 60%, transparent) }
+  .top #back, .top #panel, #listen { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
 }
+@media (max-width: 620px) and (orientation: portrait) {
+  #reader { --bar: max(12px, env(safe-area-inset-bottom)) }
+  /* The text runs on under the buttons, dimmed, so the strip between them is not lost. */
+  #viewport { mask-image: linear-gradient(transparent, black 10%, black calc(100% - var(--bar) - 88px), rgb(0 0 0 / .35) calc(100% - var(--bar) - 48px), rgb(0 0 0 / .35)) }
+  #words { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)) }
+  #back { left: 16px; bottom: var(--bar) }
+  #panel { left: calc(50% - 24px); bottom: var(--bar) }
+  #listen { right: 16px; bottom: var(--bar) }
+  #settings { left: 0; right: 0; align-items: stretch; gap: 10px; padding: 16px 16px calc(var(--bar) + 60px) }
+  /* Theme and restart fill the two free places in the button row. */
+  #settings .theme, #restart { position: absolute; bottom: var(--bar); width: 48px; height: 48px }
+  #settings .theme { left: calc(25% - 4px) }
+  #restart { right: calc(25% - 4px) }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  /* All buttons live in the right column, so the text starts at the left edge. */
+  #reader { --column: max(64px, env(safe-area-inset-right)); --bar: max(14px, env(safe-area-inset-bottom)) }
+  #words { padding-left: max(16px, env(safe-area-inset-left)); padding-right: var(--column) }
+  #back { width: 44px; height: 44px; min-height: 44px; top: max(8px, env(safe-area-inset-top)); right: max(8px, calc(env(safe-area-inset-right) / 2 - 22px)) }
+  #listen { right: max(6px, calc(env(safe-area-inset-right) / 2 - 24px)); bottom: max(8px, env(safe-area-inset-bottom)) }
+  #panel { left: calc(50% - 70px); width: 140px; height: 28px; min-height: 28px; bottom: env(safe-area-inset-bottom) }
+  .top #panel[aria-expanded=false] { background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none }
+  #panel[aria-expanded=false] svg { display: none }
+  #panel[aria-expanded=false]::before { content: ''; width: 44px; height: 5px; border-radius: 3px; background: var(--muted) }
+  #settings { left: max(16px, env(safe-area-inset-left)); right: var(--column); display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; grid-template-rows: 44px 44px; gap: 8px; padding: 14px 16px var(--bar); overflow: visible }
+  #settings .setting { grid-column: 1; grid-row: 1 }
+  #settings label.setting { grid-row: 2 }
+  #settings .theme { grid-column: 3; grid-row: 1 }
+  #restart { grid-column: 2; grid-row: 2 }
+  /* Open sheet: the microphone and the close button take the two free cells of its grid. */
+  #reader:has(#settings:not([hidden])) #listen { width: 44px; height: 44px; min-height: 44px; right: calc(var(--column) + 69px); bottom: calc(var(--bar) + 52px) }
+  #panel[aria-expanded=true] { left: auto; right: calc(var(--column) + 17px); bottom: var(--bar); width: 44px; height: 44px; min-height: 44px }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 620px), (prefers-reduced-motion: no-preference) and (max-height: 560px) {
+  #settings { animation: sheet-up .22s ease-out }
+}
+@keyframes sheet-up { from { translate: 0 100% } }

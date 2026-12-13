@@ -12,7 +12,7 @@ export default defineConfig({
                 const sources = [
                     'LICENSE', 'README.md', 'Justfile', 'index.html', 'package.json',
                     'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'scripts/models.py',
-                    'static/NOTICE.txt', 'static/mark.svg', 'static/microphone.js',
+                    'static/NOTICE.txt', 'static/licenses/vosk-browser', 'static/mark.svg', 'static/microphone.js',
                     'static/models/LICENSE.txt', 'src/main.ts', 'src/render.ts', 'src/speech.ts',
                     'src/style.css', 'src/vite-env.d.ts', 'src/localSpeech.ts', 'src/models.json',
                     'src/i18n.ts', 'src/locales', 'src/links.ts', 'src/update.ts',

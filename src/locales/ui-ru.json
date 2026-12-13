@@ -24,6 +24,8 @@
     "settings": "Настройки",
     "theme": "Сменить тему",
     "textSize": "Размер текста",
+    "textSmaller": "Уменьшить текст",
+    "textLarger": "Увеличить текст",
     "brightness": "Яркость",
     "restart": "В начало",
     "startMic": "Включить микрофон",

@@ -24,6 +24,8 @@
     "settings": "Settings",
     "theme": "Switch theme",
     "textSize": "Text size",
+    "textSmaller": "Smaller text",
+    "textLarger": "Larger text",
     "brightness": "Brightness",
     "restart": "Back to the beginning",
     "startMic": "Turn on microphone",

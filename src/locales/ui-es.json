@@ -24,6 +24,8 @@
     "settings": "Ajustes",
     "theme": "Cambiar tema",
     "textSize": "Tamaño del texto",
+    "textSmaller": "Texto más pequeño",
+    "textLarger": "Texto más grande",
     "brightness": "Brillo",
     "restart": "Volver al principio",
     "startMic": "Activar micrófono",

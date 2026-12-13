@@ -24,6 +24,8 @@
     "settings": "設定",
     "theme": "テーマを切り替える",
     "textSize": "文字サイズ",
+    "textSmaller": "文字を小さく",
+    "textLarger": "文字を大きく",
     "brightness": "明るさ",
     "restart": "先頭に戻る",
     "startMic": "マイクをオンにする",
