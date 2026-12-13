@@ -3,7 +3,11 @@ Based on kosuvorov/VoicePrompter (GPL-3.0), original contributors.
 Full license and reader sources are included in source.tar.gz.
 
 Vosk Browser 0.0.8 by Ciaran O'Reilly (Apache-2.0)
-https://github.com/ccoreilly/vosk-browser
+Source: https://github.com/ccoreilly/vosk-browser/tree/adf09505c686e1be31dd3bcf1e1ab7604c27b4b9
+WASM bindings by Denis Treskunov. See licenses/vosk-browser/NOTICE.txt
+for the complete upstream notices and licenses/vosk-browser/COPYING.txt
+for the upstream license. Build instructions are in README.md in source.tar.gz.
+
 Vosk API and speech models by Alpha Cephei (Apache-2.0)
 https://alphacephei.com/vosk/models
 The model ZIPs are repackaged as tar.gz for browser use.

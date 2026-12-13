@@ -104,3 +104,26 @@ The unmodified web build was checked with a paste-and-start smoke test.
 Distributed under [GPL-3.0](LICENSE). See [third-party notices](static/NOTICE.txt)
 and [model licenses](static/models/LICENSE.txt). Model identifiers and upstream
 archive checksums are listed in [the registry](src/models.json).
+
+### Vosk Browser
+
+The browser bundle includes Vosk Browser 0.0.8, published from
+[commit `adf09505`](https://github.com/ccoreilly/vosk-browser/tree/adf09505c686e1be31dd3bcf1e1ab7604c27b4b9).
+The release archive preserves its original [NOTICE](static/licenses/vosk-browser/NOTICE.txt)
+and [COPYING](static/licenses/vosk-browser/COPYING.txt). The pinned Vosk API
+submodule is [`7012103b`](https://github.com/alphacep/vosk-api/tree/7012103b3bc7a3da67faf9eb452991e60fcd8af7).
+
+To build the WASM and library from the upstream source, use Docker, make and npm.
+The [pinned Makefile](https://github.com/ccoreilly/vosk-browser/blob/adf09505c686e1be31dd3bcf1e1ab7604c27b4b9/Makefile)
+uses the builder recipe and patches in its `builder/` directory.
+
+```sh
+git clone https://github.com/ccoreilly/vosk-browser.git
+cd vosk-browser
+git checkout --detach adf09505c686e1be31dd3bcf1e1ab7604c27b4b9
+git submodule update --init --recursive
+make builder
+make binary
+npm ci --prefix lib
+make library
+```
