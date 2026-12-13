@@ -28,6 +28,18 @@ decompression. The production footer links to a source archive made from the
 build inputs, including the model preparation script. Publish that archive with
 each build and retain it with the corresponding release.
 
+## Updates
+
+Pages are loaded from the network, with the precached build as the fallback when
+offline or after 3 seconds, so reopening the reader gets the latest release. A
+tab left open compares its bundles with the server's when it becomes visible,
+on return to the form and every 15 minutes, then offers «Обновить» on the form.
+Nothing reloads on its own, and the reading view shows no notice. Serve
+`index.html` and `sw.js` without long-lived HTTP caching.
+
+A browser still running a build from before this behavior picks it up on the
+second load: the first one installs the new service worker.
+
 ## Open a script from a link
 
 Use `/?lang=pl#text=Dzie%C5%84%20dobry` to open the reader immediately.

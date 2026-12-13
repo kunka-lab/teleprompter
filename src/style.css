@@ -65,6 +65,8 @@ h1 { margin: 0; font-size: clamp(35px, 6vw, 64px); font-weight: 600; letter-spac
 .wave { display: flex; align-items: center; justify-content: space-between; width: 34%; height: clamp(44px, 6vw, 72px); mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent) }
 .wave i { width: 1.08%; background: var(--accent); border-radius: 20px }
 p { color: var(--muted); font-size: 17px; margin: 16px 0 30px }
+#update:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding: 6px 6px 6px 18px; border: 1px solid var(--accent); border-radius: 15px; background: var(--surface) }
+#update button { min-height: 44px; padding: 0 16px; color: var(--accent) }
 .paper { border: 1px solid var(--border); border-radius: 22px; background: var(--surface); overflow: hidden }
 .paper:focus-within { border-color: var(--accent) }
 textarea {

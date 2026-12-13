@@ -2,6 +2,7 @@ import './style.css'
 import { align, follow, renderScript, restart } from './render'
 import { LocalSpeech } from './localSpeech'
 import { fetchScript, LinkError, locale, parseLink } from './links'
+import { watchBuild } from './update'
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const draft = byId<HTMLTextAreaElement>('draft')
@@ -135,6 +136,7 @@ function showForm() {
     renderScript('')
     setup.hidden = false
     draft.focus()
+    void checkBuild()
 }
 byId('back').onclick = showForm
 byId('toForm').onclick = showForm
@@ -178,6 +180,19 @@ async function openLink() {
 retry.onclick = openLink
 window.addEventListener('hashchange', openLink)
 void openLink()
+
+// The notice lives on the form, so it cannot show up or reload while a script is being read.
+const checkBuild = watchBuild(() => { byId('update').hidden = false })
+byId('reload').onclick = () => {
+    history.replaceState({ draft: draft.value, language: language.value }, '')
+    location.reload()
+}
+if (history.state?.draft) {
+    draft.value = history.state.draft
+    language.value = history.state.language
+    updateDraft()
+    history.replaceState(null, '')
+}
 byId('restart').onclick = restart
 byId('panel').onclick = () => {
     const settings = byId('settings')
